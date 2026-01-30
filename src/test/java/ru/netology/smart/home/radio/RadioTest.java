@@ -6,106 +6,119 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class RadioTest {
 
-    private Radio radio;
+    @Test
+    void shouldCreateDefaultStations() {
+        Radio radio = new Radio();
 
-    @BeforeEach
-    void setup() {
-        radio = new Radio();
+        assertEquals(9, radio.getMaxStation());
     }
 
-    // Тест на переключение на следующую станцию
     @Test
-    void shouldSwitchToNextStation() {
-        radio.setCurrentStation(5);
-        radio.nextStation();
-        assertEquals(6, radio.getCurrentStation());
+    void shouldCreateCustomStations() {
+        Radio radio = new Radio(5);
+
+        assertEquals(4, radio.getMaxStation());
     }
 
-    // Тест на смену на последнюю станцию при переходе с 9-й
     @Test
-    void shouldLoopBackFromLastStation() {
-        radio.setCurrentStation(9);
-        radio.nextStation();
+    void shouldCreateMinStationsFallback() {
+        Radio radio = new Radio(0);
+
+        assertEquals(9, radio.getMaxStation());
+    }
+
+    @Test
+    void shouldSetStationValidCustom() {
+        Radio radio = new Radio(5);
+        radio.setCurrentStation(3);
+
+        assertEquals(3, radio.getCurrentStation());
+    }
+
+    @Test
+    void shouldNotSetStationBelowMin() {
+        Radio radio = new Radio();
+        radio.setCurrentStation(-1);
+
         assertEquals(0, radio.getCurrentStation());
     }
 
-    // Тест на возврат к началу при нажатии prev на первой станции
     @Test
-    void shouldLoopBackFromFirstStation() {
-        radio.setCurrentStation(0);
-        radio.prevStation();
-        assertEquals(9, radio.getCurrentStation());
+    void shouldNotSetStationAboveMaxCustom() {
+        Radio radio = new Radio(5);
+        radio.setCurrentStation(5);
+
+        assertEquals(0, radio.getCurrentStation());
     }
 
-    // Тест на нормальное переключение назад
     @Test
-    void shouldSwitchToPreviousStation() {
-        radio.setCurrentStation(5);
-        radio.prevStation();
+    void shouldNextFromMiddleCustom() {
+        Radio radio = new Radio(5);
+        radio.setCurrentStation(2);
+        radio.next();
+
+        assertEquals(3, radio.getCurrentStation());
+    }
+
+    @Test
+    void shouldNextFromMaxCustom() {
+        Radio radio = new Radio(5);
+        radio.setCurrentStation(4);
+        radio.next();
+
+        assertEquals(0, radio.getCurrentStation());
+    }
+
+    @Test
+    void shouldPrevFromMiddleCustom() {
+        Radio radio = new Radio(5);
+        radio.setCurrentStation(2);
+        radio.prev();
+
+        assertEquals(1, radio.getCurrentStation());
+    }
+
+    @Test
+    void shouldPrevFromMinCustom() {
+        Radio radio = new Radio(5);
+        radio.setCurrentStation(0);
+        radio.prev();
+
         assertEquals(4, radio.getCurrentStation());
     }
 
-    // Тест на увеличение громкости
     @Test
-    void shouldIncreaseVolume() {
-        radio.setVolume(50);
+    void shouldIncreaseVolumeMiddle() {
+        Radio radio = new Radio();
         radio.increaseVolume();
-        assertEquals(51, radio.getVolume());
+
+        assertEquals(1, radio.getCurrentVolume());
     }
 
-    // Тест на невозможность увеличить громкость свыше 100%
     @Test
-    void shouldNotExceedMaxVolume() {
-        radio.setVolume(100);
+    void shouldNotIncreaseVolumeMax() {
+        Radio radio = new Radio();
+        for (int i = 0; i < 100; i++) {
+            radio.increaseVolume();
+        }
         radio.increaseVolume();
-        assertEquals(100, radio.getVolume());
+        assertEquals(100, radio.getCurrentVolume());
     }
 
-    // Тест на уменьшение громкости
     @Test
-    void shouldDecreaseVolume() {
-        radio.setVolume(50);
+    void shouldDecreaseVolumeMiddle() {
+        Radio radio = new Radio();
+        radio.increaseVolume();
         radio.decreaseVolume();
-        assertEquals(49, radio.getVolume());
+
+        assertEquals(0, radio.getCurrentVolume());
     }
 
-    // Тест на невозможность уменьшить громкость ниже 0%
     @Test
-    void shouldNotGoBelowMinVolume() {
-        radio.setVolume(0);
+    void shouldNotDecreaseVolumeMin() {
+        Radio radio = new Radio();
         radio.decreaseVolume();
-        assertEquals(0, radio.getVolume());
-    }
 
-    // Тест установки станции напрямую
-    @Test
-    void shouldSetStationDirectly() {
-        radio.setCurrentStation(7);
-        assertEquals(7, radio.getCurrentStation());
-    }
-
-    // Тест невозможности установки недопустимой станции
-    @Test
-    void shouldRejectInvalidStations() {
-        radio.setCurrentStation(-1);
-        assertEquals(0, radio.getCurrentStation()); // станция осталась та же
-        radio.setCurrentStation(10);
-        assertEquals(0, radio.getCurrentStation()); // станция осталась та же
-    }
-
-    // Тест прямой установки громкости
-    @Test
-    void shouldSetVolumeDirectly() {
-        radio.setVolume(75);
-        assertEquals(75, radio.getVolume());
-    }
-
-    // Тест блокировки установки недопустимой громкости
-    @Test
-    void shouldBlockInvalidVolumes() {
-        radio.setVolume(-1);
-        assertEquals(0, radio.getVolume()); // громкость осталась та же
-        radio.setVolume(101);
-        assertEquals(0, radio.getVolume()); // громкость осталась та же
+        assertEquals(0, radio.getCurrentVolume());
     }
 }
